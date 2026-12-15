@@ -19,15 +19,19 @@ I build LLM research agents for a quant fund's investment-research desk: the age
 | [OGX #6745](https://github.com/ogx-ai/ogx/pull/6745) | MCP tool results: `resource_link`, `audio`, embedded resources, `structured_content` and `is_error` now reach the model instead of raising or vanishing. | Reading the MCP result path while evaluating OGX (formerly Llama Stack) as an agent backend. |
 | [OGX #6776](https://github.com/ogx-ai/ogx/pull/6776) | A first-class `remote::sglang` inference provider: health, model classification, streaming reasoning passthrough, `/v1/rerank`, Anthropic Messages, plus the CI plumbing to run SGLang's CPU build in their integration tests. | The SGLang servers I operate; measured on hosted runners that SGLang's CPU kernels need AVX-512/AMX, which shaped how the CI lane is gated. |
 | [OGX #6782](https://github.com/ogx-ai/ogx/pull/6782) | SystemOne judgments through the SGLang provider, preserving usage and handling declared backend extensions before strict response validation. | A live SGLang response carried `x_label_mass`, which the shared wire model rejected. Fixed the boundary and verified the adapter against a running CPU server. |
+| [OGX #6822](https://github.com/ogx-ai/ogx/pull/6822) | Tev1 model discovery through the SGLang provider, and the SGLang lane switched on in integration CI with recorded tests and explicit CPU requirements for recording and replay. | The follow-up the maintainer asked for when approving #6782. The three SGLang changes shipped in [OGX 2.0.0](https://github.com/ogx-ai/ogx/releases/tag/v2.0.0) and are named in its release notes. |
 | [Homebrew #316024](https://github.com/Homebrew/homebrew-core/pull/316024) | New formula `android-file-transfer-linux`: the native `aft-mtp-cli` MTP client with its shared library. | Needed a native MTP CLI on Apple Silicon; the one bundled elsewhere ran under Rosetta. |
 | [android-file-transfer-linux #368](https://github.com/whoozle/android-file-transfer-linux/pull/368) | The macOS shared-library build links IOKit/CoreFoundation and installs with a working rpath. | Same need; the fix landed upstream first, then the formula. |
 
 ## In review
 
-- [OGX #6822](https://github.com/ogx-ai/ogx/pull/6822): Tev1 model discovery and recorded SGLang integration tests, with explicit CPU requirements for recording and replay on ordinary runners.
-- [LiteLLM #45044](https://github.com/BerriAI/litellm/pull/45044): preserve signed thinking replay data in streamed reasoning done items.
-- [vLLM #61205](https://github.com/vllm-project/vllm/pull/61205): bound consecutive whitespace in tool-call structural tags, the self-loop that let a model emit spaces until `max_tokens`.
+- [OGX #7230](https://github.com/ogx-ai/ogx/pull/7230): the base integration suite lists its directories one by one, with a unit test that a new test directory cannot join a lane by default.
 - [SGLang #42984](https://github.com/sgl-project/sglang/pull/42984), [#43119](https://github.com/sgl-project/sglang/pull/43119), [#43120](https://github.com/sgl-project/sglang/pull/43120): GLM-4.7/5.3 and Kimi-K3 tool-call grammars (always-thinking templates, free-text argument close markers, `additionalProperties`).
+- [LiteLLM #45044](https://github.com/BerriAI/litellm/pull/45044): preserve signed thinking replay data in streamed reasoning done items.
+
+## Notes
+
+- [DeepSeek V4.1 Flash: the short-context collapse follows the BOS token](https://gist.github.com/jinwukong/0c428a4a87a6d6c3550a579c9d23db40). Five checks that need only a completions endpoint: the flat next-token distribution at an affected position is the BOS-only prior, it disappears when BOS is replaced, and it ends exactly when the initial BOS leaves the 128-token sliding window. Written up in [vLLM #70767](https://github.com/vllm-project/vllm/issues/70767#issuecomment-7733905161) and [NVIDIA/hyperflare-inference #118](https://github.com/NVIDIA/hyperflare-inference/issues/118#issuecomment-7733910627).
 
 ## Own projects
 
